@@ -15,8 +15,8 @@ import {
 } from '../../scripts/check_documentation.ts';
 import * as common from '../../scripts/lib/common.ts';
 
-const PROJECT_TOOL_SPEC = "mise use 'vfox:maya0513/vfox-moonbit@latest'";
-const PROJECT_CONFIG_SPEC = '"vfox:maya0513/vfox-moonbit" = "latest"';
+const PROJECT_TOOL_SPEC = "mise use 'vfox:maya0513/mise-plugin-moonbit@latest'";
+const PROJECT_CONFIG_SPEC = '"vfox:maya0513/mise-plugin-moonbit" = "latest"';
 const OVERLAY_REVISION = '3adbe60dcc6c4ee0e862173bb83418ee747d1784';
 let temporary: string;
 

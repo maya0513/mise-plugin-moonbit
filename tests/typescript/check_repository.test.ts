@@ -123,7 +123,10 @@ describe('ownership and runtime policy', () => {
     await checkOwner(root);
     const metadata = join(root, 'metadata.lua');
     const original = await readFile(metadata, 'utf8');
-    await writeFile(metadata, original.replace('maya0513/vfox-moonbit', 'other/vfox-moonbit'));
+    await writeFile(
+      metadata,
+      original.replace('maya0513/mise-plugin-moonbit', 'other/vfox-moonbit'),
+    );
     await expect(checkOwner(root)).rejects.toThrow('homepage');
     await writeFile(
       metadata,
@@ -461,8 +464,8 @@ describe('Node maintenance tooling policy', () => {
 
 describe('origin and CLI behavior', () => {
   it.each([
-    ['https://github.com/maya0513/vfox-moonbit.git\n', 0, 'maya0513/vfox-moonbit'],
-    ['git@github.com:maya0513/vfox-moonbit.git\n', 0, 'maya0513/vfox-moonbit'],
+    ['https://github.com/maya0513/mise-plugin-moonbit.git\n', 0, 'maya0513/mise-plugin-moonbit'],
+    ['git@github.com:maya0513/mise-plugin-moonbit.git\n', 0, 'maya0513/mise-plugin-moonbit'],
     ['https://example.test/repo\n', 0, ''],
     ['', 1, undefined],
   ])('parses origin %s', (stdout, status, expected) => {
@@ -482,7 +485,7 @@ describe('origin and CLI behavior', () => {
 
   it('validates the completed repository policy', async () => {
     await expect(validate(REPOSITORY, { requireOrigin: true })).resolves.toBeUndefined();
-    expect(EXPECTED_REPOSITORY).toBe('maya0513/vfox-moonbit');
+    expect(EXPECTED_REPOSITORY).toBe('maya0513/mise-plugin-moonbit');
     await expect(main(['--repo', REPOSITORY, '--require-origin'])).resolves.toBe(0);
   });
 

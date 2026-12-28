@@ -1,8 +1,8 @@
-# vfox-moonbit
+# mise-plugin-moonbit
 
 [English](README.md) | 日本語
 
-[MoonBit](https://www.moonbitlang.com/) toolchainをmise(traditional vfox backend)から利用するためのプラグインです。
+[MoonBit](https://www.moonbitlang.com/) toolchainをmiseでインストールするためのプラグインです。安定版と`rc`プレリリースチャンネルを追従するので、ビルド識別子を固定しなくても最新のrelease candidateを利用できます。
 
 ## インストール
 
@@ -12,14 +12,14 @@
 MoonBit 1.0.0のプレリリース、現在は`1.0.0-rc3+59b6157b9`を利用できます。常に最新のプレリリースを指す`rc`チャンネルでインストールします。
 
 ```shell
-mise use 'vfox:maya0513/vfox-moonbit@rc'
+mise use 'vfox:maya0513/mise-plugin-moonbit@rc'
 ```
 
 最新の安定版は`0.10.22+124d61d05`で、`latest`でインストールできます。
 <!-- END GENERATED VERSIONS -->
 
 ```shell
-mise use 'vfox:maya0513/vfox-moonbit@latest'
+mise use 'vfox:maya0513/mise-plugin-moonbit@latest'
 moon version
 ```
 
@@ -27,7 +27,7 @@ moon version
 
 ```toml
 [tools]
-"vfox:maya0513/vfox-moonbit" = "latest"
+"vfox:maya0513/mise-plugin-moonbit" = "latest"
 ```
 
 ```shell
@@ -35,7 +35,7 @@ mise install
 moon version
 ```
 
-登録済みのバージョンはいずれも完全なバージョン番号でインストールできるため、`latest`の代わりに特定のreleaseを`mise.toml`へ固定することもできます。`"vfox:maya0513/vfox-moonbit" = "rc"`と宣言すればprojectからrcチャンネルを追従でき、新しいプレリリースが登録されたら`mise upgrade`で移行できます。`mise.lock`を使うprojectではチャンネルは追従しません。ロックファイルは最初に解決したアーカイブを固定し、チャンネルが移った後のインストールはチェックサム検証で失敗するため、ロックファイルを使うprojectでは完全なバージョン番号で固定してください。
+登録済みのバージョンはいずれも完全なバージョン番号でインストールできるため、`latest`の代わりに特定のreleaseを`mise.toml`へ固定することもできます。`"vfox:maya0513/mise-plugin-moonbit" = "rc"`と宣言すればprojectからrcチャンネルを追従でき、新しいプレリリースが登録されたら`mise upgrade`で移行できます。`mise.lock`を使うprojectではチャンネルは追従しません。ロックファイルは最初に解決したアーカイブを固定し、チャンネルが移った後のインストールはチェックサム検証で失敗するため、ロックファイルを使うprojectでは完全なバージョン番号で固定してください。
 
 CIでは最新の安定版miseを使用します。
 

@@ -191,7 +191,7 @@ jobs:
           client-id: ${{ vars.MOONBIT_UPDATER_CLIENT_ID }}
           private-key: ${{ secrets.MOONBIT_UPDATER_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: vfox-moonbit
+          repositories: mise-plugin-moonbit
           permission-contents: write
           permission-pull-requests: write
 

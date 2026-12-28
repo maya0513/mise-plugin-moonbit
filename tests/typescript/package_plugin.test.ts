@@ -142,11 +142,11 @@ describe('deterministic package output', () => {
 
     const digest = createHash('sha256').update(firstBytes).digest('hex');
     expect(await readFile(first.checksum, 'ascii')).toBe(
-      `${digest}  vfox-moonbit-${PLUGIN_VERSION}.zip\n`,
+      `${digest}  mise-plugin-moonbit-${PLUGIN_VERSION}.zip\n`,
     );
     const manifest: unknown = JSON.parse(await readFile(first.manifest, 'utf8'));
     expect(manifest).toMatchObject({
-      downloadUrl: `https://github.com/maya0513/vfox-moonbit/releases/download/v${PLUGIN_VERSION}/vfox-moonbit-${PLUGIN_VERSION}.zip`,
+      downloadUrl: `https://github.com/maya0513/mise-plugin-moonbit/releases/download/v${PLUGIN_VERSION}/mise-plugin-moonbit-${PLUGIN_VERSION}.zip`,
       minRuntimeVersion: '1.0.12',
     });
   });
@@ -212,8 +212,8 @@ describe('deterministic package output', () => {
       env: { ...process.env, TZ: 'Asia/Tokyo' },
     });
     expect(
-      (await readFile(join(utc, `vfox-moonbit-${PLUGIN_VERSION}.zip`))).equals(
-        await readFile(join(tokyo, `vfox-moonbit-${PLUGIN_VERSION}.zip`)),
+      (await readFile(join(utc, `mise-plugin-moonbit-${PLUGIN_VERSION}.zip`))).equals(
+        await readFile(join(tokyo, `mise-plugin-moonbit-${PLUGIN_VERSION}.zip`)),
       ),
     ).toBe(true);
   });
@@ -236,7 +236,7 @@ describe('deterministic package output', () => {
     await writeFile(
       metadata,
       (await readFile(metadata, 'utf8')).replace(
-        'https://github.com/maya0513/vfox-moonbit',
+        'https://github.com/maya0513/mise-plugin-moonbit',
         'https://example.test/wrong',
       ),
     );

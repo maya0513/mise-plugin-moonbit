@@ -58,7 +58,7 @@ jobs:
       - name: Attest the plugin ZIP
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
-          subject-path: dist/vfox-moonbit-*.zip
+          subject-path: dist/mise-plugin-moonbit-*.zip
 
       - name: Publish immutable plugin release and movable manifest
         shell: bash
@@ -66,7 +66,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          archive="dist/vfox-moonbit-${version}.zip"
+          archive="dist/mise-plugin-moonbit-${version}.zip"
           checksum="${archive}.sha256"
           gh release create "$GITHUB_REF_NAME" "$archive" "$checksum" \
             --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
@@ -75,5 +75,5 @@ jobs:
           else
             gh release create manifest dist/manifest.json \
               --title "vfox plugin manifest" \
-              --notes "Machine-readable pointer to the current vfox-moonbit plugin release."
+              --notes "Machine-readable pointer to the current mise-plugin-moonbit plugin release."
           fi
