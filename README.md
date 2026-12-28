@@ -6,6 +6,8 @@ This plugin makes the [MoonBit](https://www.moonbitlang.com/) toolchain availabl
 
 ## Install
 
+A scheduled job checks for new MoonBit releases once a day, so the newest release is always available through this plugin and the commands below are always rewritten to match.
+
 <!-- BEGIN GENERATED VERSIONS: maintained by scripts/update_latest.ts; do not edit -->
 MoonBit 1.0.0 is available as a prerelease, `1.0.0-rc3+59b6157b9`. Install it by its exact version:
 
@@ -48,7 +50,7 @@ macOS Intel, Windows ARM64, 32-bit systems, and musl/Alpine Linux are not suppor
 
 ## Native builds
 
-The `native` target does not produce machine code by itself: `moon` translates MoonBit code to C and links it with a C toolchain installed on the host, and native targets may require further platform-specific tools and libraries, which this plugin does not manage. Set up a complete system C toolchain so native builds work:
+`moon` builds the `native` target by translating MoonBit code to C and linking it with a C toolchain installed on the host. Native targets may also require platform-specific tools and libraries, which this plugin does not manage. Set up a complete system C toolchain so native builds work:
 
 - The C compiler (`cc`) and the archiver (`ar`) must come from the same installation. `moon` looks for `ar` next to `cc`, not on `PATH`.
 - On Ubuntu and other Debian-based systems, install the distribution's build tools:
