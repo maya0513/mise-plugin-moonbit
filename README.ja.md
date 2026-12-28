@@ -35,7 +35,7 @@ mise install
 moon version
 ```
 
-登録済みのバージョンはいずれも完全なバージョン番号でインストールできるため、`latest`の代わりに特定のreleaseを`mise.toml`へ固定することもできます。`"vfox:maya0513/vfox-moonbit" = "rc"`と宣言すればprojectからrcチャンネルを追従でき、新しいプレリリースが登録されたら`mise upgrade`で移行できます。
+登録済みのバージョンはいずれも完全なバージョン番号でインストールできるため、`latest`の代わりに特定のreleaseを`mise.toml`へ固定することもできます。`"vfox:maya0513/vfox-moonbit" = "rc"`と宣言すればprojectからrcチャンネルを追従でき、新しいプレリリースが登録されたら`mise upgrade`で移行できます。`mise.lock`を使うprojectではチャンネルは追従しません。ロックファイルは最初に解決したアーカイブを固定し、チャンネルが移った後のインストールはチェックサム検証で失敗するため、ロックファイルを使うprojectでは完全なバージョン番号で固定してください。
 
 CIでは最新の安定版miseを使用します。
 
