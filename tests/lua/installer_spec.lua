@@ -189,6 +189,35 @@ describe("MoonBit post-install", function()
         assert.equals(VERSION, Toolchain.moon_mod_version(root .. "/lib/core/moon.mod", io.open))
     end)
 
+    it("resolves the rc channel to the matching core", function()
+        local root = temp_root()
+        make_toolchain(root)
+        local deps = dependencies(root, {
+            manifest = {
+                resolve = function(_, requested)
+                    assert.equals("rc", requested)
+                    return VERSION
+                end,
+                exact = function(_, requested)
+                    assert.equals(VERSION, requested)
+                    return {
+                        platforms = {
+                            ["linux-x86_64"] = {
+                                core = {
+                                    format = "tar.gz",
+                                    sha256 = sha2.sha256("core archive"),
+                                    url = "https://cli.moonbitlang.com/cores/core-" .. VERSION .. ".tar.gz",
+                                },
+                            },
+                        },
+                    }
+                end,
+            },
+        })
+        Installer.new(deps):install({ rootPath = root, version = "rc" }, { osType = "Linux", archType = "amd64" })
+        assert.equals(VERSION, Toolchain.moon_mod_version(root .. "/lib/core/moon.mod", io.open))
+    end)
+
     it("rejects unresolved versions, missing Git, and incomplete toolchains", function()
         local root = temp_root()
         make_toolchain(root)

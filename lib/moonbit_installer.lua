@@ -35,6 +35,13 @@ end
 
 function M:install(ctx, runtime_global)
     local root, version = self.runtime.context(ctx)
+    if version == "rc" then
+        -- The channel name is what mise records, so resolve it again here to
+        -- fetch the matching core. The pointer moves at most once a day; if
+        -- it moved during the toolchain download, the core version check
+        -- below fails and reinstalling fixes it.
+        version = self.manifest:resolve("rc")
+    end
     if not Manifest.is_exact_version(version) then
         error("PostInstall requires a resolved exact MoonBit version")
     end

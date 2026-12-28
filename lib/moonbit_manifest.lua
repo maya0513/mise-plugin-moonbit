@@ -160,7 +160,7 @@ end
 
 function M:exact(version)
     if not M.is_exact_version(version) then
-        error("MoonBit accepts only 'latest' or an exact x.y.z[-prerelease]+build-id version")
+        error("MoonBit accepts only 'latest', 'rc', or an exact x.y.z[-prerelease]+build-id version")
     end
     local document = self:_fetch(self.base_url .. "/" .. M.encode_version(version) .. ".json")
     validate_common(document)
@@ -196,9 +196,17 @@ function M:resolve(requested)
     if requested == "latest" then
         return self:latest().version
     end
+    if requested == "rc" then
+        local latest = self:latest()
+        local prerelease = self:prerelease()
+        if prerelease ~= nil and M.core_is_newer(prerelease.version, latest.version) then
+            return prerelease.version
+        end
+        return latest.version
+    end
     if not M.is_exact_version(requested) then
         error(
-            "MoonBit accepts only 'latest' or an exact x.y.z[-prerelease]+build-id version; "
+            "MoonBit accepts only 'latest', 'rc', or an exact x.y.z[-prerelease]+build-id version; "
                 .. "ranges and partial versions are unsupported"
         )
     end
