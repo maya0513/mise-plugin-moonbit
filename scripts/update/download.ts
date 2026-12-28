@@ -33,7 +33,7 @@ export class Downloader implements DownloaderLike {
       response = await this.fetchImplementation(url, {
         headers: {
           Accept: 'application/octet-stream',
-          'User-Agent': 'maya0513/vfox-moonbit updater',
+          'User-Agent': 'maya0513/mise-plugin-moonbit updater',
         },
         signal: AbortSignal.timeout(this.timeoutMs),
       });

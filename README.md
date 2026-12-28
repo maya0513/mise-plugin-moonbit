@@ -1,8 +1,8 @@
-# vfox-moonbit
+# mise-plugin-moonbit
 
 English | [日本語](README.ja.md)
 
-This plugin makes the [MoonBit](https://www.moonbitlang.com/) toolchain available through mise (traditional vfox backend).
+Install the [MoonBit](https://www.moonbitlang.com/) toolchain with mise. This plugin tracks stable releases and the `rc` prerelease channel, so a project can follow the newest release candidate without pinning a build id.
 
 ## Install
 
@@ -12,14 +12,14 @@ A scheduled job checks for new MoonBit releases once a day, so the newest releas
 MoonBit 1.0.0 is available as a prerelease, currently `1.0.0-rc3+59b6157b9`. Install it through the `rc` channel, which always tracks the newest prerelease:
 
 ```shell
-mise use 'vfox:maya0513/vfox-moonbit@rc'
+mise use 'vfox:maya0513/mise-plugin-moonbit@rc'
 ```
 
 The latest stable release is `0.10.22+124d61d05`, installed as `latest`:
 <!-- END GENERATED VERSIONS -->
 
 ```shell
-mise use 'vfox:maya0513/vfox-moonbit@latest'
+mise use 'vfox:maya0513/mise-plugin-moonbit@latest'
 moon version
 ```
 
@@ -27,7 +27,7 @@ Or declare the tool in the project's `mise.toml` and install from there:
 
 ```toml
 [tools]
-"vfox:maya0513/vfox-moonbit" = "latest"
+"vfox:maya0513/mise-plugin-moonbit" = "latest"
 ```
 
 ```shell
@@ -35,7 +35,7 @@ mise install
 moon version
 ```
 
-Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/vfox-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued. With a `mise.lock` lockfile the channel does not track: the lockfile pins the archive it first resolved, and installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
+Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/mise-plugin-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued. With a `mise.lock` lockfile the channel does not track: the lockfile pins the archive it first resolved, and installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
 
 CI runs the latest stable mise.
 

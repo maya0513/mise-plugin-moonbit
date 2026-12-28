@@ -2,11 +2,11 @@ PLUGIN = {}
 
 PLUGIN.name = "moonbit"
 PLUGIN.version = "1.0.0"
-PLUGIN.homepage = "https://github.com/maya0513/vfox-moonbit"
+PLUGIN.homepage = "https://github.com/maya0513/mise-plugin-moonbit"
 PLUGIN.license = "MIT"
 PLUGIN.description = "Install the latest stable MoonBit toolchain with its matching core library."
 PLUGIN.minRuntimeVersion = "1.0.12"
-PLUGIN.manifestUrl = "https://github.com/maya0513/vfox-moonbit/releases/download/manifest/manifest.json"
+PLUGIN.manifestUrl = "https://github.com/maya0513/mise-plugin-moonbit/releases/download/manifest/manifest.json"
 
 -- MoonBit invokes Git for package and project operations. mise uses this
 -- declaration to order a configured Git dependency; standalone vfox users are
