@@ -6,6 +6,8 @@
 
 ## インストール
 
+定期処理が1日1回新しいMoonBit releaseを確認するため、常に最新のバージョンを利用でき、以下のコマンドも常に最新のものに書きかわります。
+
 <!-- BEGIN GENERATED VERSIONS: maintained by scripts/update_latest.ts; do not edit -->
 MoonBit 1.0.0のプレリリース、`1.0.0-rc3+59b6157b9`を利用できます。完全なバージョン番号を指定してインストールします。
 
@@ -48,7 +50,7 @@ macOS Intel、Windows ARM64、32-bit、musl/Alpineは対応していません。
 
 ## ネイティブビルド
 
-`native`ターゲットは単独では機械語を生成しません。`moon`がMoonBitのコードをCに変換し、hostにインストールされたCツールチェーンでリンクします。native targetが必要とするplatform固有のtoolやlibraryは管理対象外です。ネイティブビルドが動くよう、完全なシステムCツールチェーンを用意してください。
+`moon`は、MoonBitのコードをCに変換し、hostにインストールされたCツールチェーンでリンクして、`native`ターゲットをビルドします。native targetが必要とするplatform固有のtoolやlibraryは管理対象外です。ネイティブビルドが動くよう、完全なシステムCツールチェーンを用意してください。
 
 - Cコンパイラ（`cc`）とアーカイバ（`ar`）は、同じインストールに含まれている必要があります。`moon`は`ar`を`PATH`からではなく、`cc`の隣から探します。
 - UbuntuなどのDebian系システムでは、ディストリビューションのビルドツールをインストールします。
