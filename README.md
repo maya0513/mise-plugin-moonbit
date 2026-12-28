@@ -35,7 +35,7 @@ mise install
 moon version
 ```
 
-Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/vfox-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued.
+Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/vfox-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued. With a `mise.lock` lockfile the channel does not track: the lockfile pins the archive it first resolved, and installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
 
 CI runs the latest stable mise.
 
