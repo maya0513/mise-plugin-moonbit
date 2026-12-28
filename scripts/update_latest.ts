@@ -991,10 +991,10 @@ export function renderVersionsSection(language: 'en' | 'ja', catalogue: Catalogu
     if (prerelease === undefined) return stable;
     const core = parseVersion(prerelease).core.join('.');
     return [
-      `MoonBit ${core}のプレリリース、\`${prerelease}\`を利用できます。完全なバージョン番号を指定してインストールします。`,
+      `MoonBit ${core}のプレリリース、現在は\`${prerelease}\`を利用できます。常に最新のプレリリースを指す\`rc\`チャンネルでインストールします。`,
       '',
       '```shell',
-      `mise install 'vfox:maya0513/vfox-moonbit@${prerelease}'`,
+      "mise use 'vfox:maya0513/vfox-moonbit@rc'",
       '```',
       '',
       stable,
@@ -1004,10 +1004,10 @@ export function renderVersionsSection(language: 'en' | 'ja', catalogue: Catalogu
   if (prerelease === undefined) return stable;
   const core = parseVersion(prerelease).core.join('.');
   return [
-    `MoonBit ${core} is available as a prerelease, \`${prerelease}\`. Install it by its exact version:`,
+    `MoonBit ${core} is available as a prerelease, currently \`${prerelease}\`. Install it through the \`rc\` channel, which always tracks the newest prerelease:`,
     '',
     '```shell',
-    `mise install 'vfox:maya0513/vfox-moonbit@${prerelease}'`,
+    "mise use 'vfox:maya0513/vfox-moonbit@rc'",
     '```',
     '',
     stable,

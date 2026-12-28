@@ -8,7 +8,7 @@ function PLUGIN:PreInstall(ctx)
     local artifact = document.platforms[platform].toolchain
 
     return {
-        version = version,
+        version = ctx.version == "rc" and "rc" or version,
         url = artifact.url,
         sha256 = artifact.sha256,
         note = "MoonBit " .. version .. " (official toolchain)",

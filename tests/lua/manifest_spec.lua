@@ -134,6 +134,47 @@ describe("MoonBit release manifest", function()
         assert.equals(VERSION, manifest:resolve(VERSION))
     end)
 
+    it("resolves the rc channel to a newer prerelease, else the stable release", function()
+        local function with_prerelease(prerelease_version)
+            local documents = { latest = latest_document(), exact = exact_document() }
+            return client(documents, {
+                http = {
+                    get = function(options)
+                        if options.url:match("prerelease%.json$") then
+                            if prerelease_version == nil then
+                                return { status_code = 404, body = "" }, nil
+                            end
+                            return { status_code = 200, body = "prerelease" }, nil
+                        end
+                        if options.url:match("latest%.json$") then
+                            return { status_code = 200, body = "latest" }, nil
+                        end
+                        return { status_code = 200, body = "exact" }, nil
+                    end,
+                },
+                json = {
+                    decode = function(body)
+                        if body == "latest" then
+                            return documents.latest
+                        end
+                        if body == "prerelease" then
+                            return {
+                                schema = 1,
+                                recipe = 1,
+                                version = prerelease_version,
+                                manifest = prerelease_version .. ".json",
+                            }
+                        end
+                        return documents.exact
+                    end,
+                },
+            })
+        end
+        assert.equals("1.0.0-rc1+abc123", with_prerelease("1.0.0-rc1+abc123"):resolve("rc"))
+        assert.equals(VERSION, with_prerelease("0.10.11-rc1+abc123"):resolve("rc"))
+        assert.equals(VERSION, with_prerelease(nil):resolve("rc"))
+    end)
+
     it("rejects unsupported requests", function()
         local manifest = client({ latest = latest_document(), exact = exact_document() })
         for _, requested in ipairs({ "0.10", "0.10.11", "^0.10", "nightly", "dev" }) do

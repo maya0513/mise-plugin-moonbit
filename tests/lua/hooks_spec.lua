@@ -13,7 +13,123 @@ describe("vfox hooks", function()
         _G.RUNTIME = nil
     end)
 
-    it("lists exactly one latest stable version", function()
+    it("lists the latest stable version and the rc channel pointing at it", function()
+        package.loaded.moonbit_manifest = {
+            new = function()
+                return {
+                    latest = function()
+                        return { version = "0.1.0+a" }
+                    end,
+                    prerelease = function()
+                        return nil
+                    end,
+                    exact = function(_, version)
+                        assert.equals("0.1.0+a", version)
+                        return {
+                            platforms = {
+                                ["linux-x86_64"] = { toolchain = { sha256 = string.rep("a", 64) } },
+                            },
+                        }
+                    end,
+                }
+            end,
+            core_is_newer = function()
+                return false
+            end,
+        }
+        package.loaded.moonbit_runtime = {
+            platform = function()
+                return "linux-x86_64"
+            end,
+        }
+        local result = load_hook("hooks/available.lua"):Available({})
+        assert.equals(2, #result)
+        assert.equals("0.1.0+a", result[1].version)
+        assert.equals("latest stable", result[1].note)
+        assert.equals("rc", result[2].version)
+        assert.equals("release candidate channel", result[2].note)
+        assert.is_true(result[2].rolling)
+        assert.equals(string.rep("a", 64), result[2].checksum)
+    end)
+
+    it("lists a newer prerelease after the latest stable version", function()
+        package.loaded.moonbit_manifest = {
+            new = function()
+                return {
+                    latest = function()
+                        return { version = "0.1.0+a" }
+                    end,
+                    prerelease = function()
+                        return { version = "1.0.0-rc1+a" }
+                    end,
+                    exact = function(_, version)
+                        assert.equals("1.0.0-rc1+a", version)
+                        return {
+                            platforms = {
+                                ["linux-x86_64"] = { toolchain = { sha256 = string.rep("b", 64) } },
+                            },
+                        }
+                    end,
+                }
+            end,
+            core_is_newer = function()
+                return true
+            end,
+        }
+        package.loaded.moonbit_runtime = {
+            platform = function()
+                return "linux-x86_64"
+            end,
+        }
+        local result = load_hook("hooks/available.lua"):Available({})
+        assert.equals(3, #result)
+        assert.equals("0.1.0+a", result[1].version)
+        assert.equals("latest stable", result[1].note)
+        assert.equals("1.0.0-rc1+a", result[2].version)
+        assert.equals("prerelease", result[2].note)
+        assert.equals("rc", result[3].version)
+        assert.is_true(result[3].rolling)
+        assert.equals(string.rep("b", 64), result[3].checksum)
+    end)
+
+    it("omits a prerelease that is not newer than the latest stable version", function()
+        package.loaded.moonbit_manifest = {
+            new = function()
+                return {
+                    latest = function()
+                        return { version = "0.1.0+a" }
+                    end,
+                    prerelease = function()
+                        return { version = "0.1.0-rc1+a" }
+                    end,
+                    exact = function(_, version)
+                        assert.equals("0.1.0+a", version)
+                        return {
+                            platforms = {
+                                ["linux-x86_64"] = { toolchain = { sha256 = string.rep("a", 64) } },
+                            },
+                        }
+                    end,
+                }
+            end,
+            core_is_newer = function()
+                return false
+            end,
+        }
+        package.loaded.moonbit_runtime = {
+            platform = function()
+                return "linux-x86_64"
+            end,
+        }
+        local result = load_hook("hooks/available.lua"):Available({})
+        assert.equals(2, #result)
+        assert.equals("0.1.0+a", result[1].version)
+        assert.equals("latest stable", result[1].note)
+        assert.equals("rc", result[2].version)
+        assert.equals(string.rep("a", 64), result[2].checksum)
+    end)
+
+    it("lists the rc channel without a checksum on unsupported platforms", function()
         package.loaded.moonbit_manifest = {
             new = function()
                 return {
@@ -29,56 +145,16 @@ describe("vfox hooks", function()
                 return false
             end,
         }
-        local result = load_hook("hooks/available.lua"):Available({})
-        assert.equals(1, #result)
-        assert.equals("0.1.0+a", result[1].version)
-        assert.equals("latest stable", result[1].note)
-    end)
-
-    it("lists a newer prerelease after the latest stable version", function()
-        package.loaded.moonbit_manifest = {
-            new = function()
-                return {
-                    latest = function()
-                        return { version = "0.1.0+a" }
-                    end,
-                    prerelease = function()
-                        return { version = "1.0.0-rc1+a" }
-                    end,
-                }
-            end,
-            core_is_newer = function()
-                return true
+        package.loaded.moonbit_runtime = {
+            platform = function()
+                error("unsupported platform")
             end,
         }
         local result = load_hook("hooks/available.lua"):Available({})
         assert.equals(2, #result)
-        assert.equals("0.1.0+a", result[1].version)
-        assert.equals("latest stable", result[1].note)
-        assert.equals("1.0.0-rc1+a", result[2].version)
-        assert.equals("prerelease", result[2].note)
-    end)
-
-    it("omits a prerelease that is not newer than the latest stable version", function()
-        package.loaded.moonbit_manifest = {
-            new = function()
-                return {
-                    latest = function()
-                        return { version = "0.1.0+a" }
-                    end,
-                    prerelease = function()
-                        return { version = "0.1.0-rc1+a" }
-                    end,
-                }
-            end,
-            core_is_newer = function()
-                return false
-            end,
-        }
-        local result = load_hook("hooks/available.lua"):Available({})
-        assert.equals(1, #result)
-        assert.equals("0.1.0+a", result[1].version)
-        assert.equals("latest stable", result[1].note)
+        assert.equals("rc", result[2].version)
+        assert.is_true(result[2].rolling)
+        assert.is_nil(result[2].checksum)
     end)
 
     it("returns only the verified main toolchain from PreInstall", function()
@@ -111,6 +187,38 @@ describe("vfox hooks", function()
         assert.equals("0.1.0+a", result.version)
         assert.equals("https://cdn/tool.tar.gz", result.url)
         assert.is_nil(result.addition)
+    end)
+
+    it("keeps the rc channel name in PreInstall", function()
+        package.loaded.moonbit_manifest = {
+            new = function()
+                return {
+                    resolve = function(_, requested)
+                        assert.equals("rc", requested)
+                        return "1.0.0-rc1+a"
+                    end,
+                    exact = function()
+                        return {
+                            platforms = {
+                                ["linux-x86_64"] = {
+                                    toolchain = { url = "https://cdn/tool.tar.gz", sha256 = string.rep("b", 64) },
+                                },
+                            },
+                        }
+                    end,
+                }
+            end,
+        }
+        package.loaded.moonbit_runtime = {
+            platform = function()
+                return "linux-x86_64"
+            end,
+        }
+        _G.RUNTIME = { osType = "Linux", archType = "amd64" }
+        local result = load_hook("hooks/pre_install.lua"):PreInstall({ version = "rc" })
+        assert.equals("rc", result.version)
+        assert.equals("https://cdn/tool.tar.gz", result.url)
+        assert.equals(string.rep("b", 64), result.sha256)
     end)
 
     it("exports helper shims, binaries, and the immutable toolchain root", function()

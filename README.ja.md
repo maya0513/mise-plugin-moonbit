@@ -9,10 +9,10 @@
 定期処理が1日1回新しいMoonBit releaseを確認するため、常に最新のバージョンを利用でき、以下のコマンドも常に最新のものに書きかわります。
 
 <!-- BEGIN GENERATED VERSIONS: maintained by scripts/update_latest.ts; do not edit -->
-MoonBit 1.0.0のプレリリース、`1.0.0-rc3+59b6157b9`を利用できます。完全なバージョン番号を指定してインストールします。
+MoonBit 1.0.0のプレリリース、現在は`1.0.0-rc3+59b6157b9`を利用できます。常に最新のプレリリースを指す`rc`チャンネルでインストールします。
 
 ```shell
-mise install 'vfox:maya0513/vfox-moonbit@1.0.0-rc3+59b6157b9'
+mise use 'vfox:maya0513/vfox-moonbit@rc'
 ```
 
 最新の安定版は`0.10.22+124d61d05`で、`latest`でインストールできます。
@@ -35,7 +35,7 @@ mise install
 moon version
 ```
 
-登録済みのバージョンはいずれも完全なバージョン番号でインストールできるため、`latest`の代わりに特定のreleaseを`mise.toml`へ固定することもできます。
+登録済みのバージョンはいずれも完全なバージョン番号でインストールできるため、`latest`の代わりに特定のreleaseを`mise.toml`へ固定することもできます。`"vfox:maya0513/vfox-moonbit" = "rc"`と宣言すればprojectからrcチャンネルを追従でき、新しいプレリリースが登録されたら`mise upgrade`で移行できます。
 
 CIでは最新の安定版miseを使用します。
 
