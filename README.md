@@ -9,10 +9,10 @@ This plugin makes the [MoonBit](https://www.moonbitlang.com/) toolchain availabl
 A scheduled job checks for new MoonBit releases once a day, so the newest release is always available through this plugin and the commands below are always rewritten to match.
 
 <!-- BEGIN GENERATED VERSIONS: maintained by scripts/update_latest.ts; do not edit -->
-MoonBit 1.0.0 is available as a prerelease, `1.0.0-rc3+59b6157b9`. Install it by its exact version:
+MoonBit 1.0.0 is available as a prerelease, currently `1.0.0-rc3+59b6157b9`. Install it through the `rc` channel, which always tracks the newest prerelease:
 
 ```shell
-mise install 'vfox:maya0513/vfox-moonbit@1.0.0-rc3+59b6157b9'
+mise use 'vfox:maya0513/vfox-moonbit@rc'
 ```
 
 The latest stable release is `0.10.22+124d61d05`, installed as `latest`:
@@ -35,7 +35,7 @@ mise install
 moon version
 ```
 
-Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`.
+Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/vfox-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued.
 
 CI runs the latest stable mise.
 
