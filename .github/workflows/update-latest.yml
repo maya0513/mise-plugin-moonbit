@@ -4,7 +4,7 @@ on:
   schedule:
     # Nightly artifacts were last modified between 06:56 and 07:10 UTC on
     # 2026-12-29; run after that window so the nightly catalogue is fresh.
-    - cron: "47 7 * * *"
+    - cron: "0 8 * * *"
   workflow_dispatch:
 
 permissions: {}
