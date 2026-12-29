@@ -112,7 +112,6 @@ async function prereleaseMapping(fixture: ReleaseFixture): Promise<Map<string, D
 }
 
 function validExact(version = '0.1.2+abc'): Record<string, unknown> {
-  const encoded = version.endsWith('-nightly') ? 'nightly' : encodeVersion(version);
   const platforms: Record<string, unknown> = {};
   for (const platform of PLATFORMS) {
     const coreFormat = platform.format === 'zip' ? 'zip' : 'tar.gz';
