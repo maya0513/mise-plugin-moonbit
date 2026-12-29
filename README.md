@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-Install the [MoonBit](https://www.moonbitlang.com/) toolchain with mise. This plugin tracks stable releases and the `rc` prerelease channel, so a project can follow the newest release candidate without pinning a build id.
+Install the [MoonBit](https://www.moonbitlang.com/) toolchain with mise. This plugin tracks stable releases, the `rc` prerelease channel, and the `nightly` development channel, so a project can follow the newest release candidate or development build without pinning a build id.
 
 ## Install
 
@@ -16,6 +16,12 @@ mise use 'vfox:maya0513/mise-plugin-moonbit@rc'
 ```
 
 The latest stable release is `0.10.22+124d61d05`, installed as `latest`:
+
+Development builds are available through the `nightly` channel, currently `1.0.0-rc3+a92817404-nightly`:
+
+```shell
+mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'
+```
 <!-- END GENERATED VERSIONS -->
 
 ```shell
@@ -35,7 +41,7 @@ mise install
 moon version
 ```
 
-Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/mise-plugin-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued. With a `mise.lock` lockfile the channel does not track: the lockfile pins the archive it first resolved, and installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
+Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/mise-plugin-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued. Declaring `"nightly"` instead tracks the development channel the same way, and `mise upgrade` moves it to the newest nightly build. With a `mise.lock` lockfile neither channel tracks: the lockfile pins the archive it first resolved, and installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
 
 CI runs the latest stable mise.
 
