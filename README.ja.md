@@ -15,19 +15,19 @@ MoonBit 1.0.0のプレリリース、現在は`1.0.0-rc3+59b6157b9`を利用で�
 mise use 'vfox:maya0513/mise-plugin-moonbit@rc'
 ```
 
-最新の安定版は`0.10.22+124d61d05`で、`latest`でインストールできます。
-
 開発版は`nightly`チャンネルでインストールできます。現在は`1.0.0-rc3+a92817404-nightly`です。
 
 ```shell
 mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'
 ```
-<!-- END GENERATED VERSIONS -->
+
+最新の安定版は`0.10.22+124d61d05`で、`latest`でインストールできます。
 
 ```shell
 mise use 'vfox:maya0513/mise-plugin-moonbit@latest'
 moon version
 ```
+<!-- END GENERATED VERSIONS -->
 
 または、projectの`mise.toml`に宣言して、そこからインストールします。
 

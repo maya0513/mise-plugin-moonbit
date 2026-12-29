@@ -1118,6 +1118,11 @@ describe('README version sections', () => {
         '```',
         '',
         'The latest stable release is `0.10.22+124d61d05`, installed as `latest`:',
+        '',
+        '```shell',
+        "mise use 'vfox:maya0513/mise-plugin-moonbit@latest'",
+        'moon version',
+        '```',
       ].join('\n'),
     );
     expect(renderVersionsSection('ja', catalogue)).toBe(
@@ -1129,6 +1134,11 @@ describe('README version sections', () => {
         '```',
         '',
         '最新の安定版は`0.10.22+124d61d05`で、`latest`でインストールできます。',
+        '',
+        '```shell',
+        "mise use 'vfox:maya0513/mise-plugin-moonbit@latest'",
+        'moon version',
+        '```',
       ].join('\n'),
     );
   });
@@ -1136,11 +1146,25 @@ describe('README version sections', () => {
   it('omits the prerelease when absent or no longer newer than stable', () => {
     const absent = { latest: '1.0.0+abc', nightly: undefined, prerelease: undefined };
     expect(renderVersionsSection('en', absent)).toBe(
-      'The latest stable release is `1.0.0+abc`, installed as `latest`:',
+      [
+        'The latest stable release is `1.0.0+abc`, installed as `latest`:',
+        '',
+        '```shell',
+        "mise use 'vfox:maya0513/mise-plugin-moonbit@latest'",
+        'moon version',
+        '```',
+      ].join('\n'),
     );
     const stale = { latest: '1.0.0+abc', nightly: undefined, prerelease: '1.0.0-rc2+abc' };
     expect(renderVersionsSection('ja', stale)).toBe(
-      '最新の安定版は`1.0.0+abc`で、`latest`でインストールできます。',
+      [
+        '最新の安定版は`1.0.0+abc`で、`latest`でインストールできます。',
+        '',
+        '```shell',
+        "mise use 'vfox:maya0513/mise-plugin-moonbit@latest'",
+        'moon version',
+        '```',
+      ].join('\n'),
     );
   });
 

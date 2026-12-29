@@ -15,19 +15,19 @@ MoonBit 1.0.0 is available as a prerelease, currently `1.0.0-rc3+59b6157b9`. Ins
 mise use 'vfox:maya0513/mise-plugin-moonbit@rc'
 ```
 
-The latest stable release is `0.10.22+124d61d05`, installed as `latest`:
-
 Development builds are available through the `nightly` channel, currently `1.0.0-rc3+a92817404-nightly`:
 
 ```shell
 mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'
 ```
-<!-- END GENERATED VERSIONS -->
+
+The latest stable release is `0.10.22+124d61d05`, installed as `latest`:
 
 ```shell
 mise use 'vfox:maya0513/mise-plugin-moonbit@latest'
 moon version
 ```
+<!-- END GENERATED VERSIONS -->
 
 Or declare the tool in the project's `mise.toml` and install from there:
 
