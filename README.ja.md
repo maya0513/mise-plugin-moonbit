@@ -79,7 +79,7 @@ macOS Intel、Windows ARM64、32-bit、musl/Alpineは対応していません。
 
 ## 更新
 
-新しいMoonBit releaseは、全対応platformで完全かつ整合することが自動検査で確認された後、このプラグインで利用可能になります。検査は1日1回実行されるため、upstreamの新しいreleaseは通常1日程度とCI時間で反映されます。
+新しいMoonBit releaseは、upstreamでの公開後すぐに、全対応platformで完全かつ整合することが自動検査で確認されたうえで、このプラグインで利用可能になります。
 
 最新版が見つからない場合は、miseのcacheを更新してください。
 
