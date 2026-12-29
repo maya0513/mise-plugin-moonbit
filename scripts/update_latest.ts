@@ -1080,57 +1080,52 @@ export function renderVersionsSection(language: 'en' | 'ja', catalogue: Catalogu
     catalogue.prerelease !== undefined && coreIsNewer(catalogue.prerelease, catalogue.latest)
       ? catalogue.prerelease
       : undefined;
+  const lines: string[] = [];
+  const channel = (text: string, command: string, extra?: string): void => {
+    if (lines.length > 0) lines.push('');
+    lines.push(text, '', '```shell', command);
+    if (extra !== undefined) lines.push(extra);
+    lines.push('```');
+  };
   if (language === 'ja') {
-    const stable = `最新の安定版は\`${catalogue.latest}\`で、\`latest\`でインストールできます。`;
-    const lines: string[] = [];
     if (prerelease !== undefined) {
       const core = parseVersion(prerelease).core.join('.');
-      lines.push(
+      channel(
         `MoonBit ${core}のプレリリース、現在は\`${prerelease}\`を利用できます。常に最新のプレリリースを指す\`rc\`チャンネルでインストールします。`,
-        '',
-        '```shell',
         "mise use 'vfox:maya0513/mise-plugin-moonbit@rc'",
-        '```',
-        '',
       );
     }
-    lines.push(stable);
     if (catalogue.nightly !== undefined) {
-      lines.push(
-        '',
+      channel(
         `開発版は\`nightly\`チャンネルでインストールできます。現在は\`${catalogue.nightly}\`です。`,
-        '',
-        '```shell',
         "mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'",
-        '```',
       );
     }
+    channel(
+      `最新の安定版は\`${catalogue.latest}\`で、\`latest\`でインストールできます。`,
+      "mise use 'vfox:maya0513/mise-plugin-moonbit@latest'",
+      'moon version',
+    );
     return lines.join('\n');
   }
-  const stable = `The latest stable release is \`${catalogue.latest}\`, installed as \`latest\`:`;
-  const lines: string[] = [];
   if (prerelease !== undefined) {
     const core = parseVersion(prerelease).core.join('.');
-    lines.push(
+    channel(
       `MoonBit ${core} is available as a prerelease, currently \`${prerelease}\`. Install it through the \`rc\` channel, which always tracks the newest prerelease:`,
-      '',
-      '```shell',
       "mise use 'vfox:maya0513/mise-plugin-moonbit@rc'",
-      '```',
-      '',
     );
   }
-  lines.push(stable);
   if (catalogue.nightly !== undefined) {
-    lines.push(
-      '',
+    channel(
       `Development builds are available through the \`nightly\` channel, currently \`${catalogue.nightly}\`:`,
-      '',
-      '```shell',
       "mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'",
-      '```',
     );
   }
+  channel(
+    `The latest stable release is \`${catalogue.latest}\`, installed as \`latest\`:`,
+    "mise use 'vfox:maya0513/mise-plugin-moonbit@latest'",
+    'moon version',
+  );
   return lines.join('\n');
 }
 
