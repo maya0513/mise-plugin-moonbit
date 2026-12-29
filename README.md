@@ -79,7 +79,7 @@ The current `moon-lsp` and `moon-ide` binaries also consult `MOON_HOME` to locat
 
 ## Updates
 
-New MoonBit releases become available through this plugin after automated checks confirm they are complete and consistent across all supported platforms. The check runs once a day, so a new upstream release normally appears within about a day plus CI time.
+New MoonBit releases become available through this plugin soon after upstream publishes them, once automated checks confirm they are complete and consistent across all supported platforms.
 
 Refresh the mise cache if the latest release is unavailable:
 
