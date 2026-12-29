@@ -218,6 +218,41 @@ describe("MoonBit post-install", function()
         assert.equals(VERSION, Toolchain.moon_mod_version(root .. "/lib/core/moon.mod", io.open))
     end)
 
+    it("resolves the nightly channel and bundles the llvm core", function()
+        local root = temp_root()
+        make_toolchain(root)
+        local nightly_version = "1.0.0-rc1+abc123-nightly"
+        local deps, commands = dependencies(root, {
+            core_version = nightly_version,
+            manifest = {
+                resolve = function(_, requested)
+                    assert.equals("nightly", requested)
+                    return nightly_version
+                end,
+                nightly = function()
+                    return {
+                        version = nightly_version,
+                        platforms = {
+                            ["linux-x86_64"] = {
+                                core = {
+                                    format = "tar.gz",
+                                    sha256 = sha2.sha256("core archive"),
+                                    url = "https://cli.moonbitlang.com/cores/core-" .. VERSION .. ".tar.gz",
+                                },
+                            },
+                        },
+                    }
+                end,
+            },
+        })
+        Installer.new(deps):install(
+            { rootPath = root, version = "nightly" },
+            { osType = "Linux", archType = "amd64" }
+        )
+        assert.equals(nightly_version, Toolchain.moon_mod_version(root .. "/lib/core/moon.mod", io.open))
+        assert.matches("%-%-target.-llvm", table.concat(commands, "\n"))
+    end)
+
     it("rejects unresolved versions, missing Git, and incomplete toolchains", function()
         local root = temp_root()
         make_toolchain(root)

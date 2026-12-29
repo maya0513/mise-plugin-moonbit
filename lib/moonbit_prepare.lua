@@ -119,7 +119,7 @@ function M:make_helper_shims(root, os_name)
     end
 end
 
-function M:bundle(root, os_name)
+function M:bundle(root, os_name, nightly)
     local bin = self.runtime.join(os_name, root, "bin")
     local core = self.runtime.join(os_name, root, "lib", "core")
     local bundle_home = self.runtime.join(os_name, root, ".vfox-moonbit-bundle-home")
@@ -128,6 +128,11 @@ function M:bundle(root, os_name)
         { "bundle", "--warn-list", "-a", "--all" },
         { "bundle", "--warn-list", "-a", "--target", "wasm-gc", "--quiet" },
     }
+    if nightly then
+        -- The official installer bundles the core for the llvm backend as
+        -- well when installing the nightly channel.
+        commands[#commands + 1] = { "bundle", "--warn-list", "-a", "--target", "llvm" }
+    end
     self.runtime.remove_tree(bundle_home, os_name, self.executor)
     self.runtime.make_dir(bundle_home, os_name, self.executor)
     local ok, bundle_error = pcall(function()

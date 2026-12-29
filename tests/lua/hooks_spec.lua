@@ -23,6 +23,9 @@ describe("vfox hooks", function()
                     prerelease = function()
                         return nil
                     end,
+                    nightly = function()
+                        return nil
+                    end,
                     exact = function(_, version)
                         assert.equals("0.1.0+a", version)
                         return {
@@ -61,6 +64,9 @@ describe("vfox hooks", function()
                     end,
                     prerelease = function()
                         return { version = "1.0.0-rc1+a" }
+                    end,
+                    nightly = function()
+                        return nil
                     end,
                     exact = function(_, version)
                         assert.equals("1.0.0-rc1+a", version)
@@ -102,6 +108,9 @@ describe("vfox hooks", function()
                     prerelease = function()
                         return { version = "0.1.0-rc1+a" }
                     end,
+                    nightly = function()
+                        return nil
+                    end,
                     exact = function(_, version)
                         assert.equals("0.1.0+a", version)
                         return {
@@ -139,6 +148,9 @@ describe("vfox hooks", function()
                     prerelease = function()
                         return nil
                     end,
+                    nightly = function()
+                        return nil
+                    end,
                 }
             end,
             core_is_newer = function()
@@ -155,6 +167,82 @@ describe("vfox hooks", function()
         assert.equals("rc", result[2].version)
         assert.is_true(result[2].rolling)
         assert.is_nil(result[2].checksum)
+    end)
+
+    it("lists the nightly channel with its checksum", function()
+        package.loaded.moonbit_manifest = {
+            new = function()
+                return {
+                    latest = function()
+                        return { version = "0.1.0+a" }
+                    end,
+                    prerelease = function()
+                        return nil
+                    end,
+                    nightly = function()
+                        return {
+                            version = "1.0.0-rc1+abc-nightly",
+                            platforms = {
+                                ["linux-x86_64"] = { toolchain = { sha256 = string.rep("c", 64) } },
+                            },
+                        }
+                    end,
+                    exact = function()
+                        return {
+                            platforms = {
+                                ["linux-x86_64"] = { toolchain = { sha256 = string.rep("a", 64) } },
+                            },
+                        }
+                    end,
+                }
+            end,
+            core_is_newer = function()
+                return false
+            end,
+        }
+        package.loaded.moonbit_runtime = {
+            platform = function()
+                return "linux-x86_64"
+            end,
+        }
+        local result = load_hook("hooks/available.lua"):Available({})
+        assert.equals(3, #result)
+        assert.equals("nightly", result[3].version)
+        assert.equals("nightly channel", result[3].note)
+        assert.is_true(result[3].rolling)
+        assert.equals(string.rep("c", 64), result[3].checksum)
+    end)
+
+    it("keeps the nightly channel name in PreInstall", function()
+        package.loaded.moonbit_manifest = {
+            new = function()
+                return {
+                    resolve = function(_, requested)
+                        assert.equals("nightly", requested)
+                        return "1.0.0-rc1+abc-nightly"
+                    end,
+                    nightly = function()
+                        return {
+                            version = "1.0.0-rc1+abc-nightly",
+                            platforms = {
+                                ["linux-x86_64"] = {
+                                    toolchain = { url = "https://cdn/nightly.tar.gz", sha256 = string.rep("c", 64) },
+                                },
+                            },
+                        }
+                    end,
+                }
+            end,
+        }
+        package.loaded.moonbit_runtime = {
+            platform = function()
+                return "linux-x86_64"
+            end,
+        }
+        _G.RUNTIME = { osType = "Linux", archType = "amd64" }
+        local result = load_hook("hooks/pre_install.lua"):PreInstall({ version = "nightly" })
+        assert.equals("nightly", result.version)
+        assert.equals("https://cdn/nightly.tar.gz", result.url)
     end)
 
     it("returns only the verified main toolchain from PreInstall", function()
