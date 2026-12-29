@@ -254,6 +254,17 @@ export async function createReleaseFixture(root: string): Promise<ReleaseFixture
   const coreZip = await zipBytes(
     coreEntries.map((entry) => ({ content: entry.content, name: entry.name.slice(2) })),
   );
+  const nightlyMoonMod = Buffer.from(
+    `name = "moonbitlang/core"\nversion = "0.9.9-rc1+abc123-nightly"\n`,
+  );
+  const nightlyCoreEntries = [
+    { content: nightlyMoonMod, name: './core/moon.mod' },
+    { content: Buffer.from('core'), name: './core/builtin/moon.pkg' },
+  ];
+  const nightlyCoreTar = tarBytes(nightlyCoreEntries);
+  const nightlyCoreZip = await zipBytes(
+    nightlyCoreEntries.map((entry) => ({ content: entry.content, name: entry.name.slice(2) })),
+  );
   const mapping = new Map<string, DownloadValue>([
     [records.unix.url, unixInstaller],
     [records.powershell.url, powershellInstaller],
@@ -261,6 +272,8 @@ export async function createReleaseFixture(root: string): Promise<ReleaseFixture
     [`${CDN}/cores/core-latest.zip`, coreZip],
     [coreUrl(version, 'tar.gz'), coreTar],
     [coreUrl(version, 'zip'), coreZip],
+    [`${CDN}/cores/core-nightly.tar.gz`, nightlyCoreTar],
+    [`${CDN}/cores/core-nightly.zip`, nightlyCoreZip],
   ]);
   const archives = new Map<string, Buffer>();
   for (const platform of PLATFORMS) {
@@ -277,6 +290,9 @@ export async function createReleaseFixture(root: string): Promise<ReleaseFixture
     const url = `${CDN}/binaries/${encoded}/${platform.filename}`;
     mapping.set(url, data);
     mapping.set(`${url}.sha256`, Buffer.from(`${sha256(data)}  ${platform.filename}\n`));
+    const nightlyUrl = `${CDN}/binaries/nightly/${platform.filename}`;
+    mapping.set(nightlyUrl, data);
+    mapping.set(`${nightlyUrl}.sha256`, Buffer.from(`${sha256(data)}  ${platform.filename}\n`));
     archives.set(platform.key, data);
   }
   return { archives, mapping, repository: root, version };

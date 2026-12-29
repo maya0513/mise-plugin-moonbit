@@ -34,5 +34,18 @@ function PLUGIN:Available(_)
         rolling = true,
         checksum = checksum,
     }
+    local nightly = manifest:nightly()
+    if nightly ~= nil then
+        local nightly_checksum
+        if supported then
+            nightly_checksum = nightly.platforms[platform].toolchain.sha256
+        end
+        versions[#versions + 1] = {
+            version = "nightly",
+            note = "nightly channel",
+            rolling = true,
+            checksum = nightly_checksum,
+        }
+    end
     return versions
 end

@@ -52,6 +52,10 @@ function M.is_exact_version(version)
         and build ~= nil
 end
 
+function M.is_nightly_version(version)
+    return type(version) == "string" and version:match("^%d+%.%d+%.%d+%-[%w][%w._%-]*%+[%w][%w._%-]*%-nightly$") ~= nil
+end
+
 function M.encode_version(version)
     if not M.is_exact_version(version) then
         error("invalid MoonBit exact version: " .. tostring(version))
@@ -98,7 +102,7 @@ local function validate_common(document)
     if document.recipe ~= config.recipe then
         error("unsupported MoonBit installation recipe: " .. tostring(document.recipe))
     end
-    if not M.is_exact_version(document.version) then
+    if not M.is_exact_version(document.version) and not M.is_nightly_version(document.version) then
         error("manifest contains an invalid MoonBit version")
     end
 end
@@ -158,15 +162,7 @@ function M.core_is_newer(candidate, reference)
     return false
 end
 
-function M:exact(version)
-    if not M.is_exact_version(version) then
-        error("MoonBit accepts only 'latest', 'rc', or an exact x.y.z[-prerelease]+build-id version")
-    end
-    local document = self:_fetch(self.base_url .. "/" .. M.encode_version(version) .. ".json")
-    validate_common(document)
-    if document.version ~= version then
-        error("exact MoonBit manifest version mismatch")
-    end
+local function validate_platforms(document, segment, core_name)
     if type(document.platforms) ~= "table" then
         error("MoonBit manifest has no platform records")
     end
@@ -175,10 +171,9 @@ function M:exact(version)
         if type(record) ~= "table" then
             error("MoonBit manifest is incomplete for " .. platform)
         end
-        local encoded = M.encode_version(version)
-        local toolchain_url = config.cdn_origin .. "binaries/" .. encoded .. "/" .. toolchain_filenames[platform]
+        local toolchain_url = config.cdn_origin .. "binaries/" .. segment .. "/" .. toolchain_filenames[platform]
         local core_extension = platform == "windows-x86_64" and "zip" or "tar.gz"
-        local core_url = config.cdn_origin .. "cores/core-" .. encoded .. "." .. core_extension
+        local core_url = config.cdn_origin .. "cores/core-" .. core_name .. "." .. core_extension
         validate_artifact(record.toolchain, toolchain_url, platform .. " toolchain")
         validate_artifact(record.core, core_url, platform .. " core")
         if platform == "windows-x86_64" then
@@ -190,6 +185,31 @@ function M:exact(version)
         end
     end
     return document
+end
+
+function M:exact(version)
+    if not M.is_exact_version(version) then
+        error("MoonBit accepts only 'latest', 'rc', 'nightly', or an exact x.y.z[-prerelease]+build-id version")
+    end
+    local document = self:_fetch(self.base_url .. "/" .. M.encode_version(version) .. ".json")
+    validate_common(document)
+    if document.version ~= version then
+        error("exact MoonBit manifest version mismatch")
+    end
+    local encoded = M.encode_version(version)
+    return validate_platforms(document, encoded, encoded)
+end
+
+function M:nightly()
+    local document = self:_fetch(self.base_url .. "/nightly.json", true)
+    if document == nil then
+        return nil
+    end
+    validate_common(document)
+    if not M.is_nightly_version(document.version) then
+        error("nightly manifest contains an invalid MoonBit version")
+    end
+    return validate_platforms(document, "nightly", "nightly")
 end
 
 function M:resolve(requested)
@@ -204,9 +224,16 @@ function M:resolve(requested)
         end
         return latest.version
     end
+    if requested == "nightly" then
+        local nightly = self:nightly()
+        if nightly == nil then
+            error("MoonBit nightly channel is not catalogued yet")
+        end
+        return nightly.version
+    end
     if not M.is_exact_version(requested) then
         error(
-            "MoonBit accepts only 'latest', 'rc', or an exact x.y.z[-prerelease]+build-id version; "
+            "MoonBit accepts only 'latest', 'rc', 'nightly', or an exact x.y.z[-prerelease]+build-id version; "
                 .. "ranges and partial versions are unsupported"
         )
     end

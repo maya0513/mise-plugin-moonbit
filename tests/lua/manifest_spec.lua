@@ -175,9 +175,75 @@ describe("MoonBit release manifest", function()
         assert.equals(VERSION, with_prerelease(nil):resolve("rc"))
     end)
 
+    it("loads the nightly channel record and resolves it", function()
+        local nightly = exact_document()
+        nightly.version = "1.0.0-rc1+abc123-nightly"
+        for platform, record in pairs(nightly.platforms) do
+            local filenames = {
+                ["linux-x86_64"] = "moonbit-linux-x86_64.tar.gz",
+                ["linux-aarch64"] = "moonbit-linux-aarch64.tar.gz",
+                ["darwin-aarch64"] = "moonbit-darwin-aarch64.tar.gz",
+                ["windows-x86_64"] = "moonbit-windows-x86_64.zip",
+            }
+            record.toolchain.url = "https://cli.moonbitlang.com/binaries/nightly/" .. filenames[platform]
+            local extension = platform == "windows-x86_64" and "zip" or "tar.gz"
+            record.core.url = "https://cli.moonbitlang.com/cores/core-nightly." .. extension
+        end
+        local manifest = client({ latest = latest_document(), exact = exact_document() }, {
+            http = {
+                get = function(options)
+                    assert.is_truthy(options.url:match("nightly%.json$"))
+                    return { status_code = 200, body = "nightly" }, nil
+                end,
+            },
+            json = {
+                decode = function()
+                    return nightly
+                end,
+            },
+        })
+        assert.equals("1.0.0-rc1+abc123-nightly", manifest:nightly().version)
+        assert.equals("1.0.0-rc1+abc123-nightly", manifest:resolve("nightly"))
+        assert.is_true(Manifest.is_nightly_version("1.0.0-rc1+abc123-nightly"))
+        assert.is_false(Manifest.is_nightly_version(VERSION))
+        assert.is_false(Manifest.is_nightly_version(nil))
+    end)
+
+    it("rejects a nightly manifest with a non-nightly version", function()
+        local manifest = client({ latest = latest_document(), exact = exact_document() }, {
+            http = {
+                get = function()
+                    return { status_code = 200, body = "nightly" }, nil
+                end,
+            },
+            json = {
+                decode = function()
+                    return exact_document()
+                end,
+            },
+        })
+        assert.has_error(function()
+            manifest:nightly()
+        end)
+    end)
+
+    it("reports a missing nightly channel", function()
+        local manifest = client({ latest = latest_document(), exact = exact_document() }, {
+            http = {
+                get = function()
+                    return { status_code = 404, body = "" }, nil
+                end,
+            },
+        })
+        assert.is_nil(manifest:nightly())
+        assert.has_error(function()
+            manifest:resolve("nightly")
+        end)
+    end)
+
     it("rejects unsupported requests", function()
         local manifest = client({ latest = latest_document(), exact = exact_document() })
-        for _, requested in ipairs({ "0.10", "0.10.11", "^0.10", "nightly", "dev" }) do
+        for _, requested in ipairs({ "0.10", "0.10.11", "^0.10", "dev" }) do
             assert.has_error(function()
                 manifest:resolve(requested)
             end)

@@ -93,16 +93,16 @@ function M:make_helper_shims(root, os_name)
     return self.prepare:make_helper_shims(root, os_name)
 end
 
-function M:bundle(root, os_name)
-    return self.prepare:bundle(root, os_name)
+function M:bundle(root, os_name, nightly)
+    return self.prepare:bundle(root, os_name, nightly)
 end
 
-function M:install_core_and_prepare(stage_core, destination, backup, root, version, os_name)
+function M:install_core_and_prepare(stage_core, destination, backup, root, version, os_name, nightly)
     self:validate_core(stage_core, version, os_name)
     local transaction = self:promote_core(stage_core, destination, backup, os_name)
     local ok, prepare_error = pcall(function()
         self:repair_permissions(root, os_name)
-        self:bundle(root, os_name)
+        self:bundle(root, os_name, nightly)
         print("vfox-moonbit: creating moonx")
         self:make_moonx(root, os_name)
         print("vfox-moonbit: creating helper shims")

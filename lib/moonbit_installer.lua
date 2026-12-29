@@ -35,6 +35,10 @@ end
 
 function M:install(ctx, runtime_global)
     local root, version = self.runtime.context(ctx)
+    local nightly = version == "nightly"
+    if nightly then
+        version = self.manifest:resolve("nightly")
+    end
     if version == "rc" then
         -- The channel name is what mise records, so resolve it again here to
         -- fetch the matching core. The pointer moves at most once a day; if
@@ -42,7 +46,7 @@ function M:install(ctx, runtime_global)
         -- below fails and reinstalling fixes it.
         version = self.manifest:resolve("rc")
     end
-    if not Manifest.is_exact_version(version) then
+    if not Manifest.is_exact_version(version) and not Manifest.is_nightly_version(version) then
         error("PostInstall requires a resolved exact MoonBit version")
     end
     local platform, os_name = self.runtime.platform(runtime_global)
@@ -53,7 +57,7 @@ function M:install(ctx, runtime_global)
 
     -- Refetch the immutable exact record. Never refetch latest here: latest may
     -- have advanced since PreInstall selected the toolchain.
-    local document = self.manifest:exact(version)
+    local document = nightly and self.manifest:nightly() or self.manifest:exact(version)
     local artifact = document.platforms[platform].core
     local extension = artifact.format == "zip" and "zip" or "tar.gz"
     -- Keep the final archive suffix: mise and standalone vfox detect the format from the
@@ -105,7 +109,7 @@ function M:install(ctx, runtime_global)
     local ok, install_error = pcall(function()
         local stage_core = self.toolchain:staged_core(stage, os_name)
         print("vfox-moonbit: preparing core bundles")
-        self.toolchain:install_core_and_prepare(stage_core, destination, backup, root, version, os_name)
+        self.toolchain:install_core_and_prepare(stage_core, destination, backup, root, version, os_name, nightly)
     end)
 
     cleanup()

@@ -2,7 +2,9 @@ name: Update MoonBit latest
 
 on:
   schedule:
-    - cron: "17 0 * * *"
+    # Nightly artifacts were last modified between 06:56 and 07:10 UTC on
+    # 2026-12-29; run after that window so the nightly catalogue is fresh.
+    - cron: "47 7 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -273,6 +275,9 @@ jobs:
           if [[ -n "$(git status --porcelain -- releases/prerelease.json)" ]]; then
             version="$(node -p "JSON.parse(require('node:fs').readFileSync('releases/prerelease.json', 'utf8')).version")"
             subject="chore: catalogue MoonBit prerelease $version"
+          elif [[ -n "$(git status --porcelain -- releases/nightly.json)" ]]; then
+            version="$(node -p "JSON.parse(require('node:fs').readFileSync('releases/nightly.json', 'utf8')).version")"
+            subject="chore: update MoonBit nightly to $version"
           fi
           remote="https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git config user.name "$BOT_NAME"

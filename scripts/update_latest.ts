@@ -562,14 +562,29 @@ export function checkToolchainBinaries(names: ReadonlySet<string>, platform: Pla
     if (!name.startsWith('bin/')) continue;
     if (executables.has(name)) continue;
     if (/^bin\/[^/]+\.wasm$/.test(name)) continue;
+    // The nightly Windows toolchain ships LLVM as a DLL next to the tools.
+    if (/^bin\/[^/]+\.dll$/.test(name)) continue;
     throw new ManualReviewRequired(
       `toolchain archive for ${platform.key} contains unrecognized bin entry: ${name}; if this is a new MoonBit tool, add it to the executable lists so its permissions are repaired`,
     );
   }
 }
 
+export const NIGHTLY_VERSION_RE =
+  /^\d+\.\d+\.\d+-[0-9A-Za-z][0-9A-Za-z._-]*\+[0-9A-Za-z][0-9A-Za-z._-]*-nightly$/;
+
+export function isNightlyVersion(version: string): boolean {
+  return NIGHTLY_VERSION_RE.test(version);
+}
+
 export function coreUrl(version: string, extension: 'tar.gz' | 'zip'): string {
+  if (isNightlyVersion(version)) return `${CDN}/cores/core-nightly.${extension}`;
   return `${CDN}/cores/core-${encodeVersion(version)}.${extension}`;
+}
+
+export function toolchainUrl(version: string, filename: string): string {
+  if (isNightlyVersion(version)) return `${CDN}/binaries/nightly/${filename}`;
+  return `${CDN}/binaries/${encodeVersion(version)}/${filename}`;
 }
 
 function makeArtifact(url: string, digest: string, format: ArchiveFormat): ExactArtifact {
@@ -615,33 +630,59 @@ export async function discover(
   downloader: DownloaderLike,
   limits: Readonly<Limits> = DEFAULT_LIMITS,
 ): Promise<ExactManifest> {
+  return discoverChannel(repository, downloader, limits, 'latest');
+}
+
+export async function discoverNightly(
+  repository: string,
+  downloader: DownloaderLike,
+  limits: Readonly<Limits> = DEFAULT_LIMITS,
+): Promise<ExactManifest> {
+  return discoverChannel(repository, downloader, limits, 'nightly');
+}
+
+async function discoverChannel(
+  repository: string,
+  downloader: DownloaderLike,
+  limits: Readonly<Limits>,
+  channel: 'latest' | 'nightly',
+): Promise<ExactManifest> {
   await checkInstallers(repository, downloader, limits);
 
   const latestUrls: Record<ArchiveFormat, string> = {
-    'tar.gz': `${CDN}/cores/core-latest.tar.gz`,
-    zip: `${CDN}/cores/core-latest.zip`,
+    'tar.gz': `${CDN}/cores/core-${channel}.tar.gz`,
+    zip: `${CDN}/cores/core-${channel}.zip`,
   };
   async function latestArchive(format: ArchiveFormat) {
     const downloaded = await downloader.fetch(latestUrls[format], limits.coreBytes);
     const inspection = await inspectArchive(downloaded.path, format, {
-      label: `latest core ${format}`,
+      label: `${channel} core ${format}`,
       limits,
       required: CORE_REQUIRED,
     });
-    console.error(`verified latest core ${format}`);
+    console.error(`verified ${channel} core ${format}`);
     return { downloaded, version: coreVersion(inspection.moonMod) };
   }
   const tarCore = await latestArchive('tar.gz');
   const zipCore = await latestArchive('zip');
   if (tarCore.version !== zipCore.version) {
-    throw new IncompleteRelease('latest core tar.gz and zip point to different MoonBit versions');
+    throw new IncompleteRelease(
+      `${channel} core tar.gz and zip point to different MoonBit versions`,
+    );
   }
   const version = tarCore.version;
   const latestCore = { 'tar.gz': tarCore.downloaded, zip: zipCore.downloaded };
-  encodeVersion(version);
+  if (channel === 'nightly') {
+    if (!isNightlyVersion(version)) {
+      throw new ManualReviewRequired(
+        `unsupported MoonBit nightly version schema: ${JSON.stringify(version)}`,
+      );
+    }
+  } else encodeVersion(version);
 
   async function exactArchive(format: ArchiveFormat): Promise<DownloadedFile> {
     const latest = latestCore[format];
+    if (channel === 'nightly') return latest;
     const downloaded = await downloader.fetch(coreUrl(version, format), limits.coreBytes);
     if (!(await filesEqual(downloaded, latest))) {
       throw new SupplyChainError(`latest and exact MoonBit core differ for ${format}`);
@@ -651,10 +692,9 @@ export async function discover(
   }
   const exactCore = { 'tar.gz': await exactArchive('tar.gz'), zip: await exactArchive('zip') };
 
-  const encoded = encodeVersion(version);
   const platforms: Record<string, PlatformRecord> = {};
   for (const platform of PLATFORMS) {
-    const url = `${CDN}/binaries/${encoded}/${platform.filename}`;
+    const url = toolchainUrl(version, platform.filename);
     const checksum = await downloader.fetch(`${url}.sha256`, limits.checksumBytes);
     const expected = parseChecksum(await artifactBytes(checksum), platform.filename);
     const toolchain = await downloader.fetch(url, limits.toolchainBytes);
@@ -682,7 +722,7 @@ export async function discover(
     const after = await downloader.fetch(latestUrls[format], limits.coreBytes);
     if (!(await filesEqual(after, latestCore[format]))) {
       throw new IncompleteRelease(
-        `MoonBit latest ${format} changed during discovery; deferring promotion`,
+        `MoonBit ${channel} ${format} changed during discovery; deferring promotion`,
       );
     }
   }
@@ -717,7 +757,10 @@ export function validateExact(
     throw new SupplyChainError('unsupported release manifest schema or recipe');
   }
   const version = document.version;
-  if (typeof version !== 'string' || !EXACT_VERSION_RE.test(version)) {
+  if (
+    typeof version !== 'string' ||
+    (!EXACT_VERSION_RE.test(version) && !isNightlyVersion(version))
+  ) {
     throw new SupplyChainError('release manifest has invalid version');
   }
   if (expectedVersion !== undefined && version !== expectedVersion) {
@@ -730,7 +773,6 @@ export function validateExact(
   if (!exactKeys(document.platforms, expectedPlatforms)) {
     throw new SupplyChainError('release manifest platform set is incomplete or unexpected');
   }
-  const encoded = encodeVersion(version);
   for (const platform of PLATFORMS) {
     const record = document.platforms[platform.key];
     if (!isRecord(record) || !exactKeys(record, ['core', 'toolchain'])) {
@@ -750,7 +792,7 @@ export function validateExact(
       const expectedUrl =
         component === 'core'
           ? coreUrl(version, platform.format === 'zip' ? 'zip' : 'tar.gz')
-          : `${CDN}/binaries/${encoded}/${platform.filename}`;
+          : toolchainUrl(version, platform.filename);
       if (item.url !== expectedUrl) {
         throw new SupplyChainError(`non-canonical URL for ${platform.key} ${component}`);
       }
@@ -788,7 +830,11 @@ export async function validateLocal(repository: string): Promise<void> {
 
   const exactNames = (await readdir(releaseDirectory))
     .filter(
-      (name) => name.endsWith('.json') && name !== 'latest.json' && name !== 'prerelease.json',
+      (name) =>
+        name.endsWith('.json') &&
+        name !== 'latest.json' &&
+        name !== 'prerelease.json' &&
+        name !== 'nightly.json',
     )
     .toSorted();
   if (exactNames.length === 0) {
@@ -848,6 +894,24 @@ export async function validateLocal(repository: string): Promise<void> {
     }
   }
 
+  const nightlyPath = join(releaseDirectory, 'nightly.json');
+  let nightlyText: string | undefined;
+  try {
+    nightlyText = await readFile(nightlyPath, 'utf8');
+  } catch (error) {
+    if (!isErrno(error, 'ENOENT')) throw error;
+  }
+  if (nightlyText !== undefined) {
+    const nightly = await loadJson(nightlyPath);
+    validateExact(nightly);
+    if (typeof nightly.version !== 'string' || !isNightlyVersion(nightly.version)) {
+      throw new SupplyChainError('nightly manifest must name a nightly version');
+    }
+    if (nightlyText !== canonicalJson(nightly)) {
+      throw new SupplyChainError('nightly manifest is not canonical JSON');
+    }
+  }
+
   const vendor = await loadJson(join(repository, 'vendor-lock.json'));
   const record = vendor.pure_lua_SHA;
   if (vendor.schema !== 1 || !isRecord(record) || typeof record.file !== 'string') {
@@ -873,6 +937,23 @@ export async function promote(
 ): Promise<boolean> {
   validateExact(exact);
   const version = exact.version;
+  if (isNightlyVersion(version)) {
+    const nightlyPath = join(repository, 'releases', 'nightly.json');
+    const nightlyText = canonicalJson(exact);
+    let existingNightly: string | undefined;
+    try {
+      existingNightly = await readFile(nightlyPath, 'utf8');
+    } catch (error) {
+      if (!isErrno(error, 'ENOENT')) throw error;
+    }
+    const nightlyChanged = existingNightly !== nightlyText;
+    if (options.dryRun === true || !nightlyChanged) return nightlyChanged;
+    await mkdir(dirname(nightlyPath), { recursive: true });
+    const temporaryNightly = `${nightlyPath}.part`;
+    await writeFile(temporaryNightly, nightlyText, 'utf8');
+    await rename(temporaryNightly, nightlyPath);
+    return true;
+  }
   const exactPath = join(repository, 'releases', `${version}.json`);
   const pointerPath = join(
     repository,
@@ -957,6 +1038,7 @@ export function coreIsNewer(candidate: string, reference: string): boolean {
 export interface Catalogue {
   latest: string;
   prerelease: string | undefined;
+  nightly: string | undefined;
 }
 
 async function pointerVersion(path: string): Promise<string> {
@@ -978,7 +1060,19 @@ export async function readCatalogue(repository: string): Promise<Catalogue> {
   } catch (error) {
     if (!isErrno(error, 'ENOENT')) throw error;
   }
-  return { latest, prerelease };
+  let nightly: string | undefined;
+  const nightlyPath = join(releaseDirectory, 'nightly.json');
+  try {
+    await stat(nightlyPath);
+    const document = await loadJson(nightlyPath);
+    if (typeof document.version !== 'string' || !isNightlyVersion(document.version)) {
+      throw new SupplyChainError(`invalid version in ${nightlyPath}`);
+    }
+    nightly = document.version;
+  } catch (error) {
+    if (!isErrno(error, 'ENOENT')) throw error;
+  }
+  return { latest, nightly, prerelease };
 }
 
 export function renderVersionsSection(language: 'en' | 'ja', catalogue: Catalogue): string {
@@ -988,30 +1082,56 @@ export function renderVersionsSection(language: 'en' | 'ja', catalogue: Catalogu
       : undefined;
   if (language === 'ja') {
     const stable = `最新の安定版は\`${catalogue.latest}\`で、\`latest\`でインストールできます。`;
-    if (prerelease === undefined) return stable;
+    const lines: string[] = [];
+    if (prerelease !== undefined) {
+      const core = parseVersion(prerelease).core.join('.');
+      lines.push(
+        `MoonBit ${core}のプレリリース、現在は\`${prerelease}\`を利用できます。常に最新のプレリリースを指す\`rc\`チャンネルでインストールします。`,
+        '',
+        '```shell',
+        "mise use 'vfox:maya0513/mise-plugin-moonbit@rc'",
+        '```',
+        '',
+      );
+    }
+    lines.push(stable);
+    if (catalogue.nightly !== undefined) {
+      lines.push(
+        '',
+        `開発版は\`nightly\`チャンネルでインストールできます。現在は\`${catalogue.nightly}\`です。`,
+        '',
+        '```shell',
+        "mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'",
+        '```',
+      );
+    }
+    return lines.join('\n');
+  }
+  const stable = `The latest stable release is \`${catalogue.latest}\`, installed as \`latest\`:`;
+  const lines: string[] = [];
+  if (prerelease !== undefined) {
     const core = parseVersion(prerelease).core.join('.');
-    return [
-      `MoonBit ${core}のプレリリース、現在は\`${prerelease}\`を利用できます。常に最新のプレリリースを指す\`rc\`チャンネルでインストールします。`,
+    lines.push(
+      `MoonBit ${core} is available as a prerelease, currently \`${prerelease}\`. Install it through the \`rc\` channel, which always tracks the newest prerelease:`,
       '',
       '```shell',
       "mise use 'vfox:maya0513/mise-plugin-moonbit@rc'",
       '```',
       '',
-      stable,
-    ].join('\n');
+    );
   }
-  const stable = `The latest stable release is \`${catalogue.latest}\`, installed as \`latest\`:`;
-  if (prerelease === undefined) return stable;
-  const core = parseVersion(prerelease).core.join('.');
-  return [
-    `MoonBit ${core} is available as a prerelease, currently \`${prerelease}\`. Install it through the \`rc\` channel, which always tracks the newest prerelease:`,
-    '',
-    '```shell',
-    "mise use 'vfox:maya0513/mise-plugin-moonbit@rc'",
-    '```',
-    '',
-    stable,
-  ].join('\n');
+  lines.push(stable);
+  if (catalogue.nightly !== undefined) {
+    lines.push(
+      '',
+      `Development builds are available through the \`nightly\` channel, currently \`${catalogue.nightly}\`:`,
+      '',
+      '```shell',
+      "mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'",
+      '```',
+    );
+  }
+  return lines.join('\n');
 }
 
 function replaceGeneratedSection(document: string, section: string, name: string): string {
@@ -1122,16 +1242,21 @@ export async function main(
       return 0;
     }
     const exact = await discover(argumentsValue.repository, downloader);
-    const promoted = await promote(argumentsValue.repository, exact, {
+    const promotedExact = await promote(argumentsValue.repository, exact, {
       dryRun: argumentsValue.dryRun,
     });
+    const nightly = await discoverNightly(argumentsValue.repository, downloader);
+    const promotedNightly = await promote(argumentsValue.repository, nightly, {
+      dryRun: argumentsValue.dryRun,
+    });
+    const promoted = promotedExact || promotedNightly;
     const synced = await syncReadmeVersions(argumentsValue.repository, {
       dryRun: argumentsValue.dryRun,
     });
     const changed = promoted || synced;
     const state =
       argumentsValue.dryRun && changed ? 'would update' : changed ? 'updated' : 'already current';
-    console.log(`MoonBit ${exact.version}: ${state}`);
+    console.log(`MoonBit ${exact.version}, nightly ${nightly.version}: ${state}`);
     return 0;
   } catch (error) {
     if (error instanceof IncompleteRelease) {
