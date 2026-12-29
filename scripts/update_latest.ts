@@ -904,7 +904,7 @@ export async function validateLocal(repository: string): Promise<void> {
   if (nightlyText !== undefined) {
     const nightly = await loadJson(nightlyPath);
     validateExact(nightly);
-    if (!isNightlyVersion(nightly.version as string)) {
+    if (typeof nightly.version !== 'string' || !isNightlyVersion(nightly.version)) {
       throw new SupplyChainError('nightly manifest must name a nightly version');
     }
     if (nightlyText !== canonicalJson(nightly)) {

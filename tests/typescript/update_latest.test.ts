@@ -852,14 +852,11 @@ describe('manifest validation and promotion', () => {
     await writeFile(nightlyPath, `${JSON.stringify(nightly)}\n`);
     await expect(validateLocal(fixture.repository)).rejects.toThrow('canonical');
     const mapping = new Map(fixture.mapping);
-    mapping.set(
-      `${CDN}/cores/core-nightly.tar.gz`,
-      fixture.mapping.get(`${CDN}/cores/core-latest.tar.gz`) as Buffer,
-    );
-    mapping.set(
-      `${CDN}/cores/core-nightly.zip`,
-      fixture.mapping.get(`${CDN}/cores/core-latest.zip`) as Buffer,
-    );
+    for (const format of ['tar.gz', 'zip'] as const) {
+      const latest = fixture.mapping.get(`${CDN}/cores/core-latest.${format}`);
+      if (latest === undefined) throw new Error('latest core fixture');
+      mapping.set(`${CDN}/cores/core-nightly.${format}`, latest);
+    }
     await expect(
       discoverNightly(
         fixture.repository,
