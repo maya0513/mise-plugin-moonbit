@@ -15,6 +15,7 @@ import {
   coreVersion,
   DEFAULT_LIMITS,
   discover,
+  discoverNightly,
   encodeVersion,
   filesEqual,
   IncompleteRelease,
@@ -37,6 +38,7 @@ import {
   safeName,
   SupplyChainError,
   syncReadmeVersions,
+  toolchainUrl,
   UNIX_REQUIRED,
   validateExact,
   validateLocal,
@@ -110,7 +112,7 @@ async function prereleaseMapping(fixture: ReleaseFixture): Promise<Map<string, D
 }
 
 function validExact(version = '0.1.2+abc'): Record<string, unknown> {
-  const encoded = encodeVersion(version);
+  const encoded = version.endsWith('-nightly') ? 'nightly' : encodeVersion(version);
   const platforms: Record<string, unknown> = {};
   for (const platform of PLATFORMS) {
     const coreFormat = platform.format === 'zip' ? 'zip' : 'tar.gz';
@@ -123,7 +125,7 @@ function validExact(version = '0.1.2+abc'): Record<string, unknown> {
       toolchain: {
         format: platform.format,
         sha256: 'a'.repeat(64),
-        url: `${CDN}/binaries/${encoded}/${platform.filename}`,
+        url: toolchainUrl(version, platform.filename),
       },
     };
   }
@@ -797,6 +799,80 @@ describe('manifest validation and promotion', () => {
     await makeLocalRepository(temporary);
     await writeFile(join(temporary, 'releases', 'latest.json'), content);
     await expect(validateLocal(temporary)).rejects.toThrow(message);
+  });
+
+  it('discovers and catalogues the nightly channel', async () => {
+    const fixture = await createReleaseFixture(temporary);
+    const version = '1.0.0-rc1+abc123-nightly';
+    const moonMod = Buffer.from(`name = "moonbitlang/core"\nversion = "${version}"\n`);
+    const coreTar = tarBytes([
+      { content: moonMod, name: './core/moon.mod' },
+      { content: Buffer.from('core'), name: './core/builtin/moon.pkg' },
+    ]);
+    const coreZip = await zipBytes([
+      { content: moonMod, name: 'core/moon.mod' },
+      { content: Buffer.from('core'), name: 'core/builtin/moon.pkg' },
+    ]);
+    const mapping = new Map(fixture.mapping);
+    mapping.set(`${CDN}/cores/core-nightly.tar.gz`, coreTar);
+    mapping.set(`${CDN}/cores/core-nightly.zip`, coreZip);
+    for (const platform of PLATFORMS) {
+      const data = fixture.archives.get(platform.key);
+      if (data === undefined) throw new Error('platform fixture');
+      const url = toolchainUrl(version, platform.filename);
+      mapping.set(url, data);
+      mapping.set(`${url}.sha256`, Buffer.from(`${sha256(data)}  ${platform.filename}\n`));
+    }
+    const nightly = await discoverNightly(
+      fixture.repository,
+      new FakeDownloader(join(temporary, 'nightly'), mapping),
+    );
+    expect(nightly.version).toBe(version);
+    expect(nightly.platforms['linux-x86_64']?.toolchain.url).toContain('/binaries/nightly/');
+    expect(nightly.platforms['linux-x86_64']?.core.url).toContain('core-nightly.tar.gz');
+    await promote(temporary, validExact());
+    await expect(promote(temporary, nightly)).resolves.toBe(true);
+    await expect(promote(temporary, nightly)).resolves.toBe(false);
+    const catalogue = await readCatalogue(temporary);
+    expect(catalogue.nightly).toBe(version);
+    expect(renderVersionsSection('en', catalogue)).toContain('@nightly');
+    expect(renderVersionsSection('ja', catalogue)).toContain('@nightly');
+  });
+
+  it('rejects invalid nightly catalogue states', async () => {
+    const fixture = await createReleaseFixture(temporary);
+    await makeLocalRepository(fixture.repository);
+    const nightly = validExact('1.0.0-rc1+abc123-nightly');
+    await promote(fixture.repository, nightly);
+    await validateLocal(fixture.repository);
+    const nightlyPath = join(fixture.repository, 'releases', 'nightly.json');
+    await writeFile(nightlyPath, canonicalJson(validExact()));
+    await expect(validateLocal(fixture.repository)).rejects.toThrow('nightly version');
+    await expect(readCatalogue(fixture.repository)).rejects.toThrow('invalid version');
+    await writeFile(nightlyPath, `${JSON.stringify(nightly)}\n`);
+    await expect(validateLocal(fixture.repository)).rejects.toThrow('canonical');
+    const mapping = new Map(fixture.mapping);
+    mapping.set(
+      `${CDN}/cores/core-nightly.tar.gz`,
+      fixture.mapping.get(`${CDN}/cores/core-latest.tar.gz`) as Buffer,
+    );
+    mapping.set(
+      `${CDN}/cores/core-nightly.zip`,
+      fixture.mapping.get(`${CDN}/cores/core-latest.zip`) as Buffer,
+    );
+    await expect(
+      discoverNightly(
+        fixture.repository,
+        new FakeDownloader(join(temporary, 'bad-nightly'), mapping),
+      ),
+    ).rejects.toThrow('nightly version schema');
+    const windows = PLATFORMS.find((platform) => platform.key === 'windows-x86_64');
+    if (windows === undefined) throw new Error('windows platform');
+    expect(() => checkToolchainBinaries(new Set(['bin/libLLVM-18.dll']), windows)).not.toThrow();
+    await rm(nightlyPath);
+    await mkdir(nightlyPath);
+    await expect(validateLocal(fixture.repository)).rejects.toThrow();
+    await expect(promote(fixture.repository, nightly)).rejects.toThrow();
   });
 
   it('catalogues a prerelease through promote without moving the latest pointer', async () => {
