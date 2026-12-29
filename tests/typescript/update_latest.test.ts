@@ -868,8 +868,8 @@ describe('manifest validation and promotion', () => {
     expect(() => checkToolchainBinaries(new Set(['bin/libLLVM-18.dll']), windows)).not.toThrow();
     await rm(nightlyPath);
     await mkdir(nightlyPath);
-    await expect(validateLocal(fixture.repository)).rejects.toThrow();
-    await expect(promote(fixture.repository, nightly)).rejects.toThrow();
+    await expect(validateLocal(fixture.repository)).rejects.toThrow('EISDIR');
+    await expect(promote(fixture.repository, nightly)).rejects.toThrow('EISDIR');
   });
 
   it('catalogues a prerelease through promote without moving the latest pointer', async () => {
@@ -1105,7 +1105,11 @@ describe('README version sections', () => {
   });
 
   it('renders the generated section in both languages', () => {
-    const catalogue = { latest: '0.10.22+124d61d05', prerelease: '1.0.0-rc2+ca74ebe6d' };
+    const catalogue = {
+      latest: '0.10.22+124d61d05',
+      nightly: undefined,
+      prerelease: '1.0.0-rc2+ca74ebe6d',
+    };
     expect(renderVersionsSection('en', catalogue)).toBe(
       [
         'MoonBit 1.0.0 is available as a prerelease, currently `1.0.0-rc2+ca74ebe6d`. Install it through the `rc` channel, which always tracks the newest prerelease:',
@@ -1131,11 +1135,11 @@ describe('README version sections', () => {
   });
 
   it('omits the prerelease when absent or no longer newer than stable', () => {
-    const absent = { latest: '1.0.0+abc', prerelease: undefined };
+    const absent = { latest: '1.0.0+abc', nightly: undefined, prerelease: undefined };
     expect(renderVersionsSection('en', absent)).toBe(
       'The latest stable release is `1.0.0+abc`, installed as `latest`:',
     );
-    const stale = { latest: '1.0.0+abc', prerelease: '1.0.0-rc2+abc' };
+    const stale = { latest: '1.0.0+abc', nightly: undefined, prerelease: '1.0.0-rc2+abc' };
     expect(renderVersionsSection('ja', stale)).toBe(
       '最新の安定版は`1.0.0+abc`で、`latest`でインストールできます。',
     );
