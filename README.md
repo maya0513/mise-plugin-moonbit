@@ -2,11 +2,11 @@
 
 English | [日本語](README.ja.md)
 
-Install the [MoonBit](https://www.moonbitlang.com/) toolchain with mise. This plugin tracks stable releases, the `rc` prerelease channel, and the `nightly` development channel, so a project can follow the newest release candidate or development build without pinning a build id.
+Install the [MoonBit](https://www.moonbitlang.com/) toolchain with mise. This plugin tracks the `rc` prerelease channel, the `nightly` development channel, and stable releases.
 
 ## Install
 
-A scheduled job checks for new MoonBit releases once a day, so the newest release is always available through this plugin and the commands below are always rewritten to match.
+A scheduled job checks for new MoonBit releases once a day, so the newest release is always available through this plugin and the guidance below is always rewritten to match.
 
 <!-- BEGIN GENERATED VERSIONS: maintained by scripts/update_latest.ts; do not edit -->
 MoonBit 1.0.0 is available as a prerelease, currently `1.0.0-rc3+59b6157b9`. Install it through the `rc` channel, which always tracks the newest prerelease:
@@ -41,7 +41,7 @@ mise install
 moon version
 ```
 
-Every catalogued version installs by its exact version, so a project can pin a specific release in `mise.toml` instead of `latest`. Declaring `"vfox:maya0513/mise-plugin-moonbit" = "rc"` tracks the release candidate channel from a project, and `mise upgrade` moves it to a newer prerelease when one is catalogued. Declaring `"nightly"` instead tracks the development channel the same way, and `mise upgrade` moves it to the newest nightly build. With a `mise.lock` lockfile neither channel tracks: the lockfile pins the archive it first resolved, and installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
+Every catalogued version also installs by its exact version. Declaring `"rc"` or `"nightly"` instead of `"latest"` tracks that channel, and `mise upgrade` moves it to the newest build. With a `mise.lock` lockfile neither channel tracks: installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
 
 CI runs the latest stable mise.
 
