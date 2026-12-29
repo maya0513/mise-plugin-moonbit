@@ -53,8 +53,7 @@ function M.is_exact_version(version)
 end
 
 function M.is_nightly_version(version)
-    return type(version) == "string"
-        and version:match("^%d+%.%d+%.%d+%-[%w][%w._%-]*%+[%w][%w._%-]*%-nightly$") ~= nil
+    return type(version) == "string" and version:match("^%d+%.%d+%.%d+%-[%w][%w._%-]*%+[%w][%w._%-]*%-nightly$") ~= nil
 end
 
 function M.encode_version(version)

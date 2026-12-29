@@ -245,10 +245,7 @@ describe("MoonBit post-install", function()
                 end,
             },
         })
-        Installer.new(deps):install(
-            { rootPath = root, version = "nightly" },
-            { osType = "Linux", archType = "amd64" }
-        )
+        Installer.new(deps):install({ rootPath = root, version = "nightly" }, { osType = "Linux", archType = "amd64" })
         assert.equals(nightly_version, Toolchain.moon_mod_version(root .. "/lib/core/moon.mod", io.open))
         assert.matches("%-%-target.-llvm", table.concat(commands, "\n"))
     end)
