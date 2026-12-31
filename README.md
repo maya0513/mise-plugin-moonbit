@@ -41,7 +41,7 @@ mise install
 moon version
 ```
 
-Every catalogued version also installs by its exact version. Declaring `"rc"` or `"nightly"` instead of `"latest"` tracks that channel, and `mise upgrade` moves it to the newest build. With a `mise.lock` lockfile neither channel tracks: installing after the channel moves fails its checksum check, so pin an exact version in projects that use a lockfile.
+Every catalogued version also installs by its exact version. Declaring `"rc"` or `"nightly"` instead of `"latest"` tracks that channel, and `mise upgrade` moves it to the newest build.
 
 CI runs the latest stable mise.
 
