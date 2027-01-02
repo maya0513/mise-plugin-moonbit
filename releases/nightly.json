@@ -3,53 +3,53 @@
     "darwin-aarch64": {
       "core": {
         "format": "tar.gz",
-        "sha256": "6f293f6976770cb87b38b7a21b58b870a760ee4618f1d0621bad4519c0886b8f",
+        "sha256": "3703ace265f4e7879036063ce8e94f4d9b1bc20eccc1a274c5213942b99e1eb9",
         "url": "https://cli.moonbitlang.com/cores/core-nightly.tar.gz"
       },
       "toolchain": {
         "format": "tar.gz",
-        "sha256": "625565a3faca9594fbb7a6b48c5f92c1cbb7de6022649d976193d419a0bb6dc3",
+        "sha256": "1e79763e0baeca2fce9c076a76d75d1873c9759271fec4d80a184ce2900ee686",
         "url": "https://cli.moonbitlang.com/binaries/nightly/moonbit-darwin-aarch64.tar.gz"
       }
     },
     "linux-aarch64": {
       "core": {
         "format": "tar.gz",
-        "sha256": "6f293f6976770cb87b38b7a21b58b870a760ee4618f1d0621bad4519c0886b8f",
+        "sha256": "3703ace265f4e7879036063ce8e94f4d9b1bc20eccc1a274c5213942b99e1eb9",
         "url": "https://cli.moonbitlang.com/cores/core-nightly.tar.gz"
       },
       "toolchain": {
         "format": "tar.gz",
-        "sha256": "f1e668f3418f8cf01fa8a50e35f1c7b7b63e7bbeb523192558d0a205ca61f44b",
+        "sha256": "3c1d01c355e14f5e93f44fb3a62379432e78ee1fac4ae730595b3f100c63b7da",
         "url": "https://cli.moonbitlang.com/binaries/nightly/moonbit-linux-aarch64.tar.gz"
       }
     },
     "linux-x86_64": {
       "core": {
         "format": "tar.gz",
-        "sha256": "6f293f6976770cb87b38b7a21b58b870a760ee4618f1d0621bad4519c0886b8f",
+        "sha256": "3703ace265f4e7879036063ce8e94f4d9b1bc20eccc1a274c5213942b99e1eb9",
         "url": "https://cli.moonbitlang.com/cores/core-nightly.tar.gz"
       },
       "toolchain": {
         "format": "tar.gz",
-        "sha256": "eaabed7ceea3c0d8ab54bd5223a0838c12b4821126ac0eef4bc014d694c017d8",
+        "sha256": "35aed6a4cb8b1a2bac4906909df0b2e51270c099baf8d01cc23dcefd994e90ff",
         "url": "https://cli.moonbitlang.com/binaries/nightly/moonbit-linux-x86_64.tar.gz"
       }
     },
     "windows-x86_64": {
       "core": {
         "format": "zip",
-        "sha256": "af89a415b7edbdb13489af89bf865afa746bbcfa07417016e4b5df7f39cd0631",
+        "sha256": "c240ae49af7691a7e276a4ab160fc26cc3c7aa2fa4c753036a307727ff388b4b",
         "url": "https://cli.moonbitlang.com/cores/core-nightly.zip"
       },
       "toolchain": {
         "format": "zip",
-        "sha256": "0d74b27fbc4fdd37655dbbaffcf9478247868df439b44e93a5ee83d1912feb09",
+        "sha256": "8155de6254962a5c0c991a7d4ee3478fbe0283abc5f5fdc43979cd1a6ff1152f",
         "url": "https://cli.moonbitlang.com/binaries/nightly/moonbit-windows-x86_64.zip"
       }
     }
   },
   "recipe": 1,
   "schema": 1,
-  "version": "1.0.0-rc3+a92817404-nightly"
+  "version": "1.0.0-rc4+d99315093-nightly"
 }

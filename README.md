@@ -15,7 +15,7 @@ MoonBit 1.0.0 is available as a prerelease, currently `1.0.0-rc3+59b6157b9`. Ins
 mise use 'vfox:maya0513/mise-plugin-moonbit@rc'
 ```
 
-Development builds are available through the `nightly` channel, currently `1.0.0-rc3+a92817404-nightly`:
+Development builds are available through the `nightly` channel, currently `1.0.0-rc4+d99315093-nightly`:
 
 ```shell
 mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'
