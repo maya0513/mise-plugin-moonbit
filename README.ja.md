@@ -15,7 +15,7 @@ MoonBit 1.0.0のプレリリース、現在は`1.0.0-rc3+59b6157b9`を利用で�
 mise use 'vfox:maya0513/mise-plugin-moonbit@rc'
 ```
 
-開発版は`nightly`チャンネルでインストールできます。現在は`1.0.0-rc3+a92817404-nightly`です。
+開発版は`nightly`チャンネルでインストールできます。現在は`1.0.0-rc4+d99315093-nightly`です。
 
 ```shell
 mise use 'vfox:maya0513/mise-plugin-moonbit@nightly'
